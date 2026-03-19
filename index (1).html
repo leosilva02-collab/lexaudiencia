@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexAudiência — Gerador de Perguntas Trabalhistas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --navy:       #0d1f3c;
+  --navy-deep:  #081528;
+  --navy-mid:   #142a52;
+  --navy-light: #1e3a6e;
+  --orange:     #e8610a;
+  --orange-br:  #ff7a2b;
+  --orange-pale:#fff0e6;
+  --white:      #ffffff;
+  --off-white:  #f7f5f1;
+  --text:       #1a1a2e;
+  --text-mid:   #4a5568;
+  --text-light: #8898aa;
+  --border:     #dde3ee;
+  --border-dark:#b8c5d8;
+  --gold:       #c8963a;
+  --radius-sm:  3px;
+  --radius:     6px;
+  --radius-lg:  12px;
+  --shadow-sm:  0 2px 8px rgba(13,31,60,0.08);
+  --shadow:     0 8px 32px rgba(13,31,60,0.12);
+  --shadow-lg:  0 24px 64px rgba(13,31,60,0.18);
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--white);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════════ */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(8, 21, 40, 0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(232,97,10,0.25);
+  padding: 0 48px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.nav-logo {
+  width: 38px; height: 38px;
+  background: var(--orange);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 700;
+  color: white;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  flex-shrink: 0;
+}
+
+.nav-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700;
+  color: white;
+  letter-spacing: 0.02em;
+}
+
+.nav-name span { color: var(--orange); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.65);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--orange); }
+
+.nav-cta {
+  background: var(--orange) !important;
+  color: white !important;
+  padding: 8px 20px !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 11px !important;
+}
+
+.nav-cta:hover { background: var(--orange-br) !important; }
+
+/* ═══════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  background: var(--navy-deep);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  padding-top: 68px;
+}
+
+/* Geometric background pattern */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 50%, rgba(30,58,110,0.6) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(232,97,10,0.08) 0%, transparent 60%);
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.hero-lines {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  opacity: 0.12;
+}
+
+.hero-lines::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border: 1px solid var(--orange);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-ring 6s ease-in-out infinite;
+}
+
+.hero-lines::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border: 1px solid var(--orange);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-ring 6s ease-in-out infinite 1s;
+}
+
+@keyframes pulse-ring {
+  0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 48px 60px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+  min-height: calc(100vh - 68px);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(232,97,10,0.15);
+  border: 1px solid rgba(232,97,10,0.4);
+  padding: 6px 14px;
+  border-radius: 100px;
+  margin-bottom: 28px;
+  animation: fadeDown 0.7s ease both;
+}
+
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  background: var(--orange);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.hero-badge span {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--orange);
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(42px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: white;
+  margin-bottom: 24px;
+  animation: fadeDown 0.7s ease 0.1s both;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--orange);
+  display: block;
+}
+
+.hero-desc {
+  font-size: 17px;
+  color: rgba(255,255,255,0.62);
+  line-height: 1.75;
+  max-width: 480px;
+  margin-bottom: 40px;
+  font-weight: 300;
+  animation: fadeDown 0.7s ease 0.2s both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  animation: fadeDown 0.7s ease 0.3s both;
+}
+
+.btn-primary {
+  background: var(--orange);
+  color: white;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  padding: 14px 32px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.01em;
+}
+
+.btn-primary:hover {
+  background: var(--orange-br);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(232,97,10,0.35);
+}
+
+.btn-secondary {
+  color: rgba(255,255,255,0.75);
+  font-size: 14px; font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s;
+}
+
+.btn-secondary:hover { color: white; }
+
+/* Hero card */
+.hero-visual {
+  animation: fadeLeft 0.8s ease 0.2s both;
+}
+
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeLeft { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: translateX(0); } }
+
+.hero-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  backdrop-filter: blur(16px);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--orange), transparent);
+}
+
+.hero-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.hero-card-icon {
+  width: 40px; height: 40px;
+  background: rgba(232,97,10,0.15);
+  border: 1px solid rgba(232,97,10,0.3);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--orange);
+}
+
+.hero-card-icon svg { width: 20px; height: 20px; }
+
+.hero-card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 600;
+  color: white;
+}
+
+.hero-card-sub {
+  font-size: 11px; color: rgba(255,255,255,0.4);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+}
+
+.hero-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.hero-stat {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.hero-stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px; font-weight: 700;
+  color: var(--orange);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.hero-stat-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hero-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+}
+
+.hero-feature-dot {
+  width: 5px; height: 5px;
+  background: var(--orange);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   FEATURES STRIP
+═══════════════════════════════════════════════ */
+.features-strip {
+  background: var(--navy);
+  padding: 20px 48px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.features-strip-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 48px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.strip-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+}
+
+.strip-item-dot { width: 4px; height: 4px; background: var(--orange); border-radius: 50%; }
+
+/* ═══════════════════════════════════════════════
+   HOW IT WORKS
+═══════════════════════════════════════════════ */
+.section {
+  padding: 100px 48px;
+}
+
+.section-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-eyebrow::before {
+  content: '';
+  width: 32px; height: 2px;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--navy-deep);
+  margin-bottom: 20px;
+}
+
+.section-title em { font-style: italic; color: var(--orange); }
+
+.section-sub {
+  font-size: 16px;
+  color: var(--text-mid);
+  max-width: 540px;
+  line-height: 1.75;
+  font-weight: 300;
+  margin-bottom: 60px;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.step-card {
+  background: white;
+  padding: 40px 32px;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.step-card:hover {
+  background: var(--off-white);
+  z-index: 1;
+}
+
+.step-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--border);
+  position: absolute;
+  top: 24px; right: 28px;
+  transition: color 0.3s;
+}
+
+.step-card:hover .step-num { color: rgba(232,97,10,0.12); }
+
+.step-icon {
+  width: 52px; height: 52px;
+  background: var(--orange);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  margin-bottom: 24px;
+}
+
+.step-icon svg { width: 24px; height: 24px; }
+
+.step-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--navy-deep);
+  margin-bottom: 12px;
+}
+
+.step-desc {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.75;
+  font-weight: 300;
+}
+
+/* ═══════════════════════════════════════════════
+   BENEFITS
+═══════════════════════════════════════════════ */
+.benefits-section {
+  background: var(--navy-deep);
+  padding: 100px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.benefits-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.benefits-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.benefits-section .section-title { color: white; }
+.benefits-section .section-sub { color: rgba(255,255,255,0.55); }
+.benefits-section .section-eyebrow { color: var(--orange); }
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.benefit-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.benefit-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+
+.benefit-card:hover::after { transform: scaleX(1); }
+
+.benefit-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(232,97,10,0.3);
+}
+
+.benefit-icon {
+  width: 44px; height: 44px;
+  background: rgba(232,97,10,0.12);
+  border: 1px solid rgba(232,97,10,0.25);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--orange);
+  margin-bottom: 20px;
+}
+
+.benefit-icon svg { width: 22px; height: 22px; }
+
+.benefit-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 600;
+  color: white;
+  margin-bottom: 10px;
+}
+
+.benefit-desc {
+  font-size: 14px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.75;
+  font-weight: 300;
+}
+
+/* ═══════════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════════ */
+.section-divider {
+  background: var(--off-white);
+  padding: 56px 48px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.divider-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.divider-text h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 700;
+  color: var(--navy-deep);
+  margin-bottom: 6px;
+}
+
+.divider-text p {
+  font-size: 14px;
+  color: var(--text-mid);
+  font-weight: 300;
+}
+
+/* ═══════════════════════════════════════════════
+   TOOL SECTION
+═══════════════════════════════════════════════ */
+.tool-section {
+  padding: 100px 48px;
+  background: white;
+}
+
+.tool-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ─── Input area ─── */
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.field-wrap { display: flex; flex-direction: column; gap: 10px; }
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.field-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--navy);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-tag {
+  background: var(--navy);
+  color: white;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+
+.field-tag.orange {
+  background: var(--orange);
+}
+
+/* Input mode tabs */
+.input-tabs {
+  display: flex;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  width: fit-content;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  overflow: hidden;
+}
+
+.tab-btn {
+  background: var(--off-white);
+  border: none;
+  color: var(--text-light);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px;
+  border-right: 1px solid var(--border);
+}
+
+.tab-btn:last-child { border-right: none; }
+.tab-btn:hover { color: var(--navy); background: var(--border); }
+.tab-btn.active { background: white; color: var(--orange); font-weight: 500; }
+.tab-btn svg { width: 11px; height: 11px; }
+
+.input-panel { display: none; }
+.input-panel.active { display: flex; flex-direction: column; }
+
+textarea {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px; font-weight: 300;
+  padding: 16px 18px;
+  resize: vertical;
+  min-height: 210px;
+  width: 100%;
+  line-height: 1.7;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+textarea::placeholder { color: var(--text-light); }
+textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(232,97,10,0.1);
+}
+
+/* Drop zone */
+.drop-zone {
+  background: white;
+  border: 1.5px dashed var(--border);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm);
+  min-height: 210px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--orange);
+  background: var(--orange-pale);
+}
+
+.drop-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  width: 100%; height: 100%;
+}
+
+.dz-icon { color: var(--border-dark); }
+.dz-icon svg { width: 36px; height: 36px; }
+
+.dz-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-mid); font-weight: 500;
+}
+
+.dz-hint { font-size: 12px; color: var(--text-light); }
+
+/* PDF loaded */
+.pdf-loaded {
+  background: white;
+  border: 1.5px solid var(--orange);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm);
+  padding: 20px;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pdf-info { display: flex; align-items: center; gap: 14px; }
+
+.pdf-icon {
+  width: 40px; height: 40px;
+  background: var(--orange-pale);
+  border: 1px solid rgba(232,97,10,0.3);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  color: var(--orange);
+}
+
+.pdf-icon svg { width: 20px; height: 20px; }
+.pdf-meta { flex: 1; min-width: 0; }
+
+.pdf-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; color: var(--navy);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.pdf-size { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+.btn-remove-pdf {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-light);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 6px 12px; cursor: pointer; transition: all 0.15s;
+  border-radius: var(--radius-sm); flex-shrink: 0;
+}
+
+.btn-remove-pdf:hover { border-color: #e53e3e; color: #e53e3e; }
+
+/* ─── Options bar ─── */
+.tool-options {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.opt-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.opt-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-mid); white-space: nowrap;
+}
+
+.chip {
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--text-mid);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 7px 14px; cursor: pointer; transition: all 0.15s;
+  border-radius: var(--radius-sm);
+}
+
+.chip:hover { border-color: var(--orange); color: var(--orange); }
+
+.chip.active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: white;
+  font-weight: 600;
+}
+
+.btn-generate {
+  margin-left: auto;
+  background: var(--navy-deep);
+  color: white;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  padding: 14px 36px;
+  border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 10px;
+  letter-spacing: 0.01em;
+}
+
+.btn-generate:hover {
+  background: var(--orange);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(232,97,10,0.3);
+}
+
+.btn-generate:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.btn-generate svg { width: 16px; height: 16px; }
+
+/* ─── Loading ─── */
+.loading-state {
+  display: none;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 0;
+  color: var(--text-mid);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.08em;
+}
+
+.spinner {
+  width: 22px; height: 22px;
+  border: 2px solid var(--border);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Error ─── */
+.error-box {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  color: #c53030;
+  padding: 16px 20px;
+  font-size: 13.5px;
+  border-radius: var(--radius);
+  display: none;
+  margin-bottom: 20px;
+}
+
+/* ═══════════════════════════════════════════════
+   RESULTS
+═══════════════════════════════════════════════ */
+#results {
+  margin-top: 48px;
+  display: none;
+  animation: fadeUp 0.4s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.results-header {
+  background: var(--navy-deep);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.results-header-left { display: flex; align-items: center; gap: 16px; }
+
+.results-icon {
+  width: 40px; height: 40px;
+  background: var(--orange);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  flex-shrink: 0;
+}
+
+.results-icon svg { width: 20px; height: 20px; }
+
+.results-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700;
+  color: white;
+}
+
+.results-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-top: 2px;
+}
+
+.results-badge {
+  background: var(--orange);
+  color: white;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.06em;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-weight: 600;
+}
+
+.results-body {
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: 32px;
+  background: white;
+}
+
+.summary-box {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 18px 22px;
+  margin-bottom: 32px;
+  font-size: 13.5px;
+  color: var(--text-mid);
+  line-height: 1.75;
+  font-weight: 300;
+}
+
+.summary-box strong {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 8px; font-weight: 600;
+}
+
+.section-block { margin-bottom: 36px; }
+
+.result-section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--navy);
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--orange);
+}
+
+.question-list { display: flex; flex-direction: column; gap: 10px; }
+
+.question-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy-light);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 16px 20px;
+  font-size: 14px;
+  line-height: 1.65;
+  display: flex; gap: 14px; align-items: flex-start;
+  transition: all 0.2s;
+}
+
+.question-item:hover {
+  border-left-color: var(--orange);
+  background: var(--off-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.q-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--text-light);
+  margin-top: 2px; flex-shrink: 0; min-width: 24px;
+  font-weight: 500;
+}
+
+.q-text { color: var(--text); flex: 1; }
+
+.q-tag {
+  margin-left: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 100px; flex-shrink: 0;
+  align-self: flex-start; font-weight: 600;
+}
+
+.q-tag.alta  { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+.q-tag.media { background: var(--orange-pale); color: var(--orange); border: 1px solid rgba(232,97,10,0.25); }
+.q-tag.baixa { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+
+.results-actions {
+  display: flex; gap: 12px; margin-top: 28px;
+  padding-top: 24px; border-top: 1px solid var(--border);
+}
+
+.btn-action {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-mid);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 10px 20px; cursor: pointer; transition: all 0.15s;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.btn-action:hover { border-color: var(--orange); color: var(--orange); }
+.btn-action svg { width: 13px; height: 13px; }
+
+.btn-action-primary {
+  background: var(--navy-deep);
+  border-color: var(--navy-deep);
+  color: white;
+}
+
+.btn-action-primary:hover {
+  background: var(--orange) !important;
+  border-color: var(--orange) !important;
+  color: white !important;
+}
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer {
+  background: var(--navy-deep);
+  padding: 60px 48px 32px;
+  border-top: 3px solid var(--orange);
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 32px;
+}
+
+.footer-brand {}
+
+.footer-logo {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+
+.footer-logo-mark {
+  width: 36px; height: 36px;
+  background: var(--orange);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 700; color: white;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+.footer-brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 700; color: white;
+}
+
+.footer-brand-name span { color: var(--orange); }
+
+.footer-desc {
+  font-size: 13px; color: rgba(255,255,255,0.45);
+  line-height: 1.75; font-weight: 300;
+  max-width: 280px;
+}
+
+.footer-col-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 16px; font-weight: 600;
+}
+
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+.footer-links a {
+  font-size: 13px; color: rgba(255,255,255,0.5);
+  text-decoration: none; transition: color 0.2s;
+}
+
+.footer-links a:hover { color: white; }
+
+.footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+
+.footer-copy {
+  font-size: 12px; color: rgba(255,255,255,0.3);
+  font-family: 'DM Mono', monospace;
+}
+
+.footer-disclaimer {
+  font-size: 11px; color: rgba(255,255,255,0.2);
+  font-style: italic;
+  max-width: 400px; text-align: right;
+}
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS & UTILITIES
+═══════════════════════════════════════════════ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; padding: 48px 24px; }
+  .hero-visual { display: none; }
+  .tool-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .benefits-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .section { padding: 64px 24px; }
+  .navbar { padding: 0 24px; }
+  .nav-links { display: none; }
+  .features-strip { padding: 16px 24px; }
+  .tool-options { flex-direction: column; align-items: flex-start; }
+  .btn-generate { margin-left: 0; width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <a href="#" class="nav-brand">
+    <div class="nav-logo">L</div>
+    <span class="nav-name">Lex<span>Audiência</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#como-funciona">Como Funciona</a></li>
+    <li><a href="#beneficios">Benefícios</a></li>
+    <li><a href="#gerador" class="nav-cta">Acessar Gerador</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-lines"></div>
+
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        <span>Direito do Trabalho — Defesa Empresarial</span>
+      </div>
+      <h1 class="hero-title">
+        Perguntas precisas<br>
+        <em>para cada audiência</em>
+      </h1>
+      <p class="hero-desc">
+        Cole ou envie os PDFs da petição inicial e da contestação. O sistema analisa os pontos controvertidos e gera perguntas estratégicas para o reclamante e testemunhas, alinhadas à sua tese de defesa.
+      </p>
+      <div class="hero-actions">
+        <a href="#gerador" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Gerar Perguntas Agora
+        </a>
+        <a href="#como-funciona" class="btn-secondary">
+          Como funciona →
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <div class="hero-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div>
+            <div class="hero-card-title">Análise em Segundos</div>
+            <div class="hero-card-sub">Inteligência artificial jurídica</div>
+          </div>
+        </div>
+
+        <div class="hero-stat-grid">
+          <div class="hero-stat">
+            <div class="hero-stat-num">20+</div>
+            <div class="hero-stat-label">Perguntas por caso</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">3s</div>
+            <div class="hero-stat-label">Tempo de geração</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">PDF</div>
+            <div class="hero-stat-label">Upload direto</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">100%</div>
+            <div class="hero-stat-label">Focado em defesa</div>
+          </div>
+        </div>
+
+        <div class="hero-feature-list">
+          <div class="hero-feature"><div class="hero-feature-dot"></div>Perguntas para Reclamante e Testemunhas</div>
+          <div class="hero-feature"><div class="hero-feature-dot"></div>Prioridade por relevância jurídica</div>
+          <div class="hero-feature"><div class="hero-feature-dot"></div>Identificação dos pontos controvertidos</div>
+          <div class="hero-feature"><div class="hero-feature-dot"></div>Exportação com um clique</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STRIP ═══ -->
+<div class="features-strip">
+  <div class="features-strip-inner">
+    <div class="strip-item"><div class="strip-item-dot"></div>Petição Inicial em PDF</div>
+    <div class="strip-item"><div class="strip-item-dot"></div>Contestação em PDF</div>
+    <div class="strip-item"><div class="strip-item-dot"></div>Análise de Pontos Controvertidos</div>
+    <div class="strip-item"><div class="strip-item-dot"></div>Perguntas Estratégicas</div>
+    <div class="strip-item"><div class="strip-item-dot"></div>Exportação Rápida</div>
+  </div>
+</div>
+
+<!-- ═══ COMO FUNCIONA ═══ -->
+<section class="section" id="como-funciona">
+  <div class="section-inner">
+    <div class="section-eyebrow fade-in">Metodologia</div>
+    <h2 class="section-title fade-in">Como o <em>LexAudiência</em><br>funciona</h2>
+    <p class="section-sub fade-in">Três passos simples para chegar na audiência com perguntas precisas, objetivas e alinhadas à sua estratégia de defesa.</p>
+
+    <div class="steps-grid fade-in">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="step-title">Envie as Peças</div>
+        <p class="step-desc">Faça upload dos PDFs da petição inicial e da contestação — ou cole o texto diretamente. O sistema aceita documentos de qualquer tamanho e complexidade.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <div class="step-title">Configure a Análise</div>
+        <p class="step-desc">Selecione o destinatário das perguntas (reclamante, testemunhas ou ambos) e a quantidade desejada. A IA identifica automaticamente os pontos controvertidos.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="step-title">Use na Audiência</div>
+        <p class="step-desc">Receba as perguntas organizadas por destinatário e prioridade — Alta, Média ou Baixa — prontas para usar. Copie tudo com um clique.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BENEFITS ═══ -->
+<section class="benefits-section" id="beneficios">
+  <div class="benefits-inner">
+    <div class="section-eyebrow fade-in">Vantagens</div>
+    <h2 class="section-title fade-in">Por que usar o<br><em>LexAudiência</em></h2>
+    <p class="section-sub fade-in">Desenvolvido especificamente para advogados trabalhistas empresariais que precisam de agilidade e precisão estratégica.</p>
+
+    <div class="benefits-grid fade-in">
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <div class="benefit-title">Agilidade Máxima</div>
+        <p class="benefit-desc">Reduza de horas para segundos o tempo de preparação de perguntas para audiência. Foque no que realmente importa: a estratégia do caso.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <div class="benefit-title">Defesa Empresarial Focada</div>
+        <p class="benefit-desc">As perguntas são geradas do ponto de vista da empresa reclamada, buscando desconstruir as alegações do reclamante e reforçar a tese da contestação.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        </div>
+        <div class="benefit-title">Organização por Prioridade</div>
+        <p class="benefit-desc">Cada pergunta vem classificada por destinatário e nível de prioridade (Alta, Média, Baixa), facilitando a condução da audiência e o aproveitamento do tempo.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+        </div>
+        <div class="benefit-title">Upload de PDF Nativo</div>
+        <p class="benefit-desc">Envie os PDFs diretamente do seu computador. O sistema lê o conteúdo integral dos documentos, sem necessidade de copiar e colar textos extensos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DIVIDER CTA ═══ -->
+<div class="section-divider">
+  <div class="divider-inner">
+    <div class="divider-text">
+      <h3>Pronto para sua próxima audiência?</h3>
+      <p>Use o gerador abaixo e chegue preparado para cada questão.</p>
+    </div>
+    <a href="#gerador" class="btn-primary" style="color:white;text-decoration:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Acessar o Gerador
+    </a>
+  </div>
+</div>
+
+<!-- ═══ TOOL SECTION ═══ -->
+<section class="tool-section" id="gerador">
+  <div class="tool-inner">
+    <div class="section-eyebrow fade-in">Ferramenta</div>
+    <h2 class="section-title fade-in">Gerador de<br><em>Perguntas para Audiência</em></h2>
+    <p class="section-sub fade-in">Envie as peças processuais abaixo — em PDF ou texto — e receba perguntas estratégicas em segundos.</p>
+
+    <div id="diagBanner" style="display:none;background:#fff8e6;border:1px solid #f0a500;border-left:4px solid #f0a500;padding:14px 18px;margin-bottom:20px;border-radius:4px;font-size:13px;color:#7a4f00;line-height:1.6;"></div>
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="tool-grid">
+      <!-- PETIÇÃO INICIAL -->
+      <div class="field-wrap">
+        <div class="field-label-row">
+          <div class="field-label">Petição Inicial <span class="field-tag">Reclamante</span></div>
+        </div>
+        <div class="input-tabs">
+          <button class="tab-btn active" id="tab-peticao-pdf" onclick="switchTab('peticao','pdf')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            PDF
+          </button>
+          <button class="tab-btn" id="tab-peticao-texto" onclick="switchTab('peticao','texto')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+            Texto
+          </button>
+        </div>
+        <div id="peticao-pdf-panel" class="input-panel active">
+          <div class="drop-zone" id="peticao-drop"
+               ondragover="onDragOver(event,'peticao')"
+               ondragleave="onDragLeave('peticao')"
+               ondrop="onDrop(event,'peticao')">
+            <input type="file" accept="application/pdf" onchange="onFileSelect(event,'peticao')">
+            <div class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <div class="dz-label">Clique ou arraste o PDF aqui</div>
+            <div class="dz-hint">Petição inicial · formato .pdf</div>
+          </div>
+          <div class="pdf-loaded" id="peticao-loaded">
+            <div class="pdf-info">
+              <div class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+              <div class="pdf-meta">
+                <div class="pdf-name" id="peticao-filename">—</div>
+                <div class="pdf-size" id="peticao-filesize">—</div>
+              </div>
+              <button class="btn-remove-pdf" onclick="removePdf('peticao')">Remover</button>
+            </div>
+          </div>
+        </div>
+        <div id="peticao-texto-panel" class="input-panel">
+          <textarea id="peticao-texto" placeholder="Cole aqui o texto da petição inicial (pedidos, fatos narrados, verbas pleiteadas)..."></textarea>
+        </div>
+      </div>
+
+      <!-- CONTESTAÇÃO -->
+      <div class="field-wrap">
+        <div class="field-label-row">
+          <div class="field-label">Contestação <span class="field-tag orange">Empresa</span></div>
+        </div>
+        <div class="input-tabs">
+          <button class="tab-btn active" id="tab-contestacao-pdf" onclick="switchTab('contestacao','pdf')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            PDF
+          </button>
+          <button class="tab-btn" id="tab-contestacao-texto" onclick="switchTab('contestacao','texto')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+            Texto
+          </button>
+        </div>
+        <div id="contestacao-pdf-panel" class="input-panel active">
+          <div class="drop-zone" id="contestacao-drop"
+               ondragover="onDragOver(event,'contestacao')"
+               ondragleave="onDragLeave('contestacao')"
+               ondrop="onDrop(event,'contestacao')">
+            <input type="file" accept="application/pdf" onchange="onFileSelect(event,'contestacao')">
+            <div class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <div class="dz-label">Clique ou arraste o PDF aqui</div>
+            <div class="dz-hint">Contestação · formato .pdf</div>
+          </div>
+          <div class="pdf-loaded" id="contestacao-loaded">
+            <div class="pdf-info">
+              <div class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+              <div class="pdf-meta">
+                <div class="pdf-name" id="contestacao-filename">—</div>
+                <div class="pdf-size" id="contestacao-filesize">—</div>
+              </div>
+              <button class="btn-remove-pdf" onclick="removePdf('contestacao')">Remover</button>
+            </div>
+          </div>
+        </div>
+        <div id="contestacao-texto-panel" class="input-panel">
+          <textarea id="contestacao-texto" placeholder="Cole aqui o texto da contestação (teses de defesa, impugnações, argumentos)..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONS -->
+    <div class="tool-options">
+      <div class="opt-group">
+        <span class="opt-label">Destinatário</span>
+        <button class="chip active" data-group="dest" data-val="ambos">Ambos</button>
+        <button class="chip" data-group="dest" data-val="reclamante">Reclamante</button>
+        <button class="chip" data-group="dest" data-val="testemunhas">Testemunhas</button>
+      </div>
+      <div class="opt-group">
+        <span class="opt-label">Quantidade</span>
+        <button class="chip" data-group="qtd" data-val="5">5</button>
+        <button class="chip active" data-group="qtd" data-val="10">10</button>
+        <button class="chip" data-group="qtd" data-val="15">15</button>
+        <button class="chip" data-group="qtd" data-val="20">20</button>
+      </div>
+      <button class="btn-generate" id="btnGerar" onclick="gerarPerguntas()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Gerar Perguntas
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      Analisando peças processuais e elaborando perguntas estratégicas...
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results">
+      <div class="results-header">
+        <div class="results-header-left">
+          <div class="results-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <div class="results-title">Perguntas Geradas</div>
+            <div class="results-sub">Defesa Empresarial · Justiça do Trabalho</div>
+          </div>
+        </div>
+        <div class="results-badge" id="totalBadge">— perguntas</div>
+      </div>
+      <div class="results-body">
+        <div id="resultsContent"></div>
+        <div class="results-actions">
+          <button class="btn-action btn-action-primary" onclick="copiarTudo()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Copiar Todas as Perguntas
+          </button>
+          <button class="btn-action" onclick="limparResultados()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Novo Caso
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="footer-logo-mark">L</div>
+          <div class="footer-brand-name">Lex<span>Audiência</span></div>
+        </div>
+        <p class="footer-desc">Ferramenta de inteligência artificial para advogados trabalhistas empresariais. Perguntas estratégicas para cada audiência, geradas em segundos.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Navegação</div>
+        <ul class="footer-links">
+          <li><a href="#como-funciona">Como Funciona</a></li>
+          <li><a href="#beneficios">Benefícios</a></li>
+          <li><a href="#gerador">Acessar Gerador</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Áreas Cobertas</div>
+        <ul class="footer-links">
+          <li><a href="#">Horas Extras</a></li>
+          <li><a href="#">Rescisão Contratual</a></li>
+          <li><a href="#">Vínculo Empregatício</a></li>
+          <li><a href="#">Assédio Moral</a></li>
+          <li><a href="#">Acidente de Trabalho</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 LexAudiência · Todos os direitos reservados</div>
+      <div class="footer-disclaimer">Esta ferramenta é um auxílio estratégico e não substitui a análise jurídica do profissional responsável pelo caso.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+// ── State ──────────────────────────────────────────────
+const pdfData   = { peticao: null, contestacao: null };
+const activeTab = { peticao: 'pdf', contestacao: 'pdf' };
+
+// ── Diagnostic: check Netlify function on load ───────────
+async function checkSetup() {
+  const banner = document.getElementById('diagBanner');
+  try {
+    const res = await fetch('/ping');
+    const text = await res.text();
+    if (!text || text.trim() === '') {
+      banner.style.display = 'block';
+      banner.innerHTML = '⚠️ <strong>Servidor não detectado.</strong> Aguarde alguns segundos e recarregue a página.';
+      return;
+    }
+    let data;
+    try { data = JSON.parse(text); } catch(e) {
+      banner.style.display = 'block';
+      banner.innerHTML = '⚠️ <strong>Erro na função Netlify:</strong> ' + text.substring(0, 200);
+      return;
+    }
+    if (!data.hasApiKey) {
+      banner.style.display = 'block';
+      banner.innerHTML = '⚠️ <strong>Chave de API não configurada.</strong> Vá em <strong>Netlify → Site configuration → Environment variables</strong> e adicione a variável <code>ANTHROPIC_API_KEY</code> com sua chave. Depois faça um novo deploy.';
+    }
+  } catch(e) {
+    // Likely running locally or function not deployed — silent fail
+  }
+}
+checkSetup();
+
+// ── Scroll animations ──────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ── Tab switching ──────────────────────────────────────
+function switchTab(doc, tab) {
+  activeTab[doc] = tab;
+  ['pdf','texto'].forEach(t => {
+    document.getElementById(`${doc}-${t}-panel`).classList.toggle('active', t === tab);
+    document.getElementById(`tab-${doc}-${t}`).classList.toggle('active', t === tab);
+  });
+}
+
+// ── Drag & Drop ────────────────────────────────────────
+function onDragOver(e, doc) { e.preventDefault(); document.getElementById(`${doc}-drop`).classList.add('dragover'); }
+function onDragLeave(doc)   { document.getElementById(`${doc}-drop`).classList.remove('dragover'); }
+function onDrop(e, doc)     { e.preventDefault(); onDragLeave(doc); const f = e.dataTransfer.files[0]; if (f?.type === 'application/pdf') loadPdf(f, doc); }
+function onFileSelect(e, doc) { const f = e.target.files[0]; if (f) loadPdf(f, doc); }
+
+function loadPdf(file, doc) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    pdfData[doc] = { base64: e.target.result.split(',')[1], name: file.name, size: file.size };
+    document.getElementById(`${doc}-filename`).textContent = file.name;
+    document.getElementById(`${doc}-filesize`).textContent = formatSize(file.size);
+    document.getElementById(`${doc}-drop`).style.display = 'none';
+    document.getElementById(`${doc}-loaded`).style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePdf(doc) {
+  pdfData[doc] = null;
+  document.getElementById(`${doc}-drop`).style.display = 'flex';
+  document.getElementById(`${doc}-loaded`).style.display = 'none';
+  const inp = document.querySelector(`#${doc}-drop input[type="file"]`);
+  if (inp) inp.value = '';
+}
+
+function formatSize(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+// ── Chips ──────────────────────────────────────────────
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll(`.chip[data-group="${c.dataset.group}"]`).forEach(x => x.classList.remove('active'));
+  c.classList.add('active');
+}));
+const getChip = g => document.querySelector(`.chip.active[data-group="${g}"]`)?.dataset.val || '';
+
+// ── Build content block ────────────────────────────────
+function buildContent(doc) {
+  if (activeTab[doc] === 'pdf' && pdfData[doc]) {
+    return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdfData[doc].base64 } };
+  }
+  const text = document.getElementById(`${doc}-texto`).value.trim();
+  return text ? { type: 'text', text } : null;
+}
+
+// ── Generate ───────────────────────────────────────────
+async function gerarPerguntas() {
+  const errorBox = document.getElementById('errorBox');
+  const btn      = document.getElementById('btnGerar');
+  errorBox.style.display = 'none';
+
+  const pc = buildContent('peticao');
+  const cc = buildContent('contestacao');
+
+  if (!pc || !cc) {
+    errorBox.textContent = 'Por favor, forneça tanto a petição inicial quanto a contestação (PDF ou texto) antes de gerar as perguntas.';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  const dest = getChip('dest');
+  const qtd  = getChip('qtd');
+
+  btn.disabled = true;
+  document.getElementById('loadingState').style.display = 'flex';
+  document.getElementById('results').style.display = 'none';
+
+  const instrucao = { type: 'text', text: `Você é um advogado trabalhista especializado em defesa empresarial, com amplo conhecimento em audiências trabalhistas na Justiça do Trabalho brasileira.
+
+Analise os documentos a seguir (PETIÇÃO INICIAL e CONTESTAÇÃO) e elabore ${qtd} perguntas estratégicas para serem realizadas na audiência, do ponto de vista da EMPRESA RECLAMADA (advogado de defesa).
+
+DESTINATÁRIO DAS PERGUNTAS: ${dest === 'ambos' ? 'Gere perguntas tanto para o RECLAMANTE quanto para as TESTEMUNHAS (da empresa e do reclamante)' : dest === 'reclamante' ? 'Gere perguntas direcionadas ao RECLAMANTE' : 'Gere perguntas direcionadas às TESTEMUNHAS'}.
+
+INSTRUÇÕES:
+- As perguntas devem ser objetivas, estratégicas e juridicamente relevantes
+- Foque nos pontos controvertidos entre as peças
+- Priorize perguntas que desconstruam as alegações do reclamante ou confirmem a tese da empresa
+- Identifique cada pergunta com: destinatário (Reclamante / Testemunha da Empresa / Testemunha do Reclamante), prioridade (Alta / Média / Baixa) e a pergunta em si
+- Considere: verbas pleiteadas, horas extras, vínculo empregatício, rescisão, assédio, acidente etc.
+- As perguntas devem ser formuladas de forma direta, como seriam feitas na audiência
+
+Responda APENAS em JSON válido, sem nenhum texto antes ou depois:
+{
+  "resumo": "breve resumo dos pontos controvertidos identificados (2-3 frases)",
+  "perguntas": [
+    { "destinatario": "Reclamante", "prioridade": "Alta", "pergunta": "texto da pergunta" }
+  ]
+}` };
+
+  try {
+    const res = await fetch("/api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 4000,
+        messages: [{ role: "user", content: [
+          instrucao,
+          { type: 'text', text: '--- PETIÇÃO INICIAL ---' }, pc,
+          { type: 'text', text: '--- CONTESTAÇÃO ---' }, cc
+        ]}]
+      })
+    });
+
+    // Read as text first to catch malformed responses
+    const resText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(resText);
+    } catch(parseErr) {
+      throw new Error("Resposta inválida do servidor. Detalhes: " + resText.substring(0, 200));
+    }
+
+    if (data.error) throw new Error(data.error.message);
+    if (!data.content || !Array.isArray(data.content)) throw new Error("Estrutura de resposta inesperada. Verifique a chave de API no Netlify.");
+
+    const raw = data.content.map(i => i.text || "").join("");
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error("A IA não retornou perguntas. Tente novamente.");
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!parsed.perguntas || parsed.perguntas.length === 0) throw new Error("Nenhuma pergunta foi gerada. Verifique os documentos enviados.");
+    renderResults(parsed);
+  } catch (err) {
+    errorBox.textContent = 'Erro ao processar: ' + (err.message || 'Verifique sua conexão e tente novamente.');
+    errorBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    document.getElementById('loadingState').style.display = 'none';
+  }
+}
+
+// ── Render ─────────────────────────────────────────────
+function renderResults(data) {
+  const perguntas = data.perguntas || [];
+  document.getElementById('totalBadge').textContent = `${perguntas.length} perguntas`;
+
+  const grupos = {};
+  perguntas.forEach(p => { const d = p.destinatario || 'Geral'; (grupos[d] = grupos[d] || []).push(p); });
+
+  let html = '';
+
+  if (data.resumo) {
+    html += `<div class="summary-box"><strong>Pontos Controvertidos Identificados</strong>${data.resumo}</div>`;
+  }
+
+  for (const [grupo, lista] of Object.entries(grupos)) {
+    html += `<div class="section-block"><div class="result-section-title">${grupo}</div><div class="question-list">`;
+    lista.forEach((p, i) => {
+      const pc = p.prioridade === 'Alta' ? 'alta' : p.prioridade === 'Média' ? 'media' : 'baixa';
+      html += `<div class="question-item">
+        <span class="q-num">${String(i+1).padStart(2,'0')}.</span>
+        <span class="q-text">${p.pergunta}</span>
+        <span class="q-tag ${pc}">${p.prioridade || 'Média'}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  document.getElementById('resultsContent').innerHTML = html;
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Copy ───────────────────────────────────────────────
+function copiarTudo() {
+  let txt = 'PERGUNTAS PARA AUDIÊNCIA TRABALHISTA\n' + '='.repeat(44) + '\n\n';
+  document.querySelectorAll('.section-block').forEach(block => {
+    txt += `\n▸ ${block.querySelector('.result-section-title')?.textContent?.trim()} \n${'─'.repeat(30)}\n\n`;
+    block.querySelectorAll('.question-item').forEach((item, i) => {
+      txt += `${i+1}. [${item.querySelector('.q-tag')?.textContent?.trim()}] ${item.querySelector('.q-text')?.textContent?.trim()}\n\n`;
+    });
+  });
+  navigator.clipboard.writeText(txt).then(() => {
+    const b = document.querySelector('.btn-action-primary');
+    b.textContent = '✓ Copiado com sucesso!';
+    setTimeout(() => {
+      b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg> Copiar Todas as Perguntas`;
+    }, 2500);
+  });
+}
+
+// ── Clear ──────────────────────────────────────────────
+function limparResultados() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('peticao-texto').value = '';
+  document.getElementById('contestacao-texto').value = '';
+  removePdf('peticao');
+  removePdf('contestacao');
+  document.getElementById('gerador').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
