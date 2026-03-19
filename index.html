@@ -1636,11 +1636,11 @@ const activeTab = { peticao: 'pdf', contestacao: 'pdf' };
 async function checkSetup() {
   const banner = document.getElementById('diagBanner');
   try {
-    const res = await fetch('/.netlify/functions/ping');
+    const res = await fetch('/ping');
     const text = await res.text();
     if (!text || text.trim() === '') {
       banner.style.display = 'block';
-      banner.innerHTML = '⚠️ <strong>Funções Netlify não detectadas.</strong> Certifique-se de ter feito o deploy da <strong>pasta</strong> <code>lexaudiencia</code> (não o arquivo zip) e que o arquivo <code>netlify.toml</code> está na raiz da pasta.';
+      banner.innerHTML = '⚠️ <strong>Servidor não detectado.</strong> Aguarde alguns segundos e recarregue a página.';
       return;
     }
     let data;
@@ -1767,7 +1767,7 @@ Responda APENAS em JSON válido, sem nenhum texto antes ou depois:
 }` };
 
   try {
-    const res = await fetch("/.netlify/functions/api", {
+    const res = await fetch("/api", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
